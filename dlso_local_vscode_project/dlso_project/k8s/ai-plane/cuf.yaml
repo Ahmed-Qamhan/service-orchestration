@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cuf
+  labels:
+    app: cuf
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cuf
+  template:
+    metadata:
+      labels:
+        app: cuf
+    spec:
+      containers:
+        - name: cuf
+          image: dlso/cuf:latest
+          imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "dlso.services.cuf:app", "--host", "0.0.0.0", "--port", "60020"]
+          ports:
+            - containerPort: 60020
+          resources:
+            requests:
+              cpu: 300m
+              memory: 512Mi
+            limits:
+              cpu: 300m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cuf
+spec:
+  type: NodePort
+  selector:
+    app: cuf
+  ports:
+    - port: 60020
+      targetPort: 60020
+      nodePort: 60020

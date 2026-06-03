@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dpf
+  labels:
+    app: dpf
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dpf
+  template:
+    metadata:
+      labels:
+        app: dpf
+    spec:
+      containers:
+        - name: dpf
+          image: dlso/dpf:latest
+          imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "dlso.services.dpf:app", "--host", "0.0.0.0", "--port", "60017"]
+          ports:
+            - containerPort: 60017
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1024Mi
+            limits:
+              cpu: 500m
+              memory: 1024Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dpf
+spec:
+  type: NodePort
+  selector:
+    app: dpf
+  ports:
+    - port: 60017
+      targetPort: 60017
+      nodePort: 60017

@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stf
+  labels:
+    app: stf
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: stf
+  template:
+    metadata:
+      labels:
+        app: stf
+    spec:
+      containers:
+        - name: stf
+          image: dlso/stf:latest
+          imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "dlso.services.stf:app", "--host", "0.0.0.0", "--port", "60023"]
+          ports:
+            - containerPort: 60023
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: 200m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stf
+spec:
+  type: NodePort
+  selector:
+    app: stf
+  ports:
+    - port: 60023
+      targetPort: 60023
+      nodePort: 60023

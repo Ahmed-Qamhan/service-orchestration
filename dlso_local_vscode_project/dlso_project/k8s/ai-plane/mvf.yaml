@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mvf
+  labels:
+    app: mvf
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mvf
+  template:
+    metadata:
+      labels:
+        app: mvf
+    spec:
+      containers:
+        - name: mvf
+          image: dlso/mvf:latest
+          imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "dlso.services.mvf:app", "--host", "0.0.0.0", "--port", "60018"]
+          ports:
+            - containerPort: 60018
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1024Mi
+            limits:
+              cpu: 500m
+              memory: 1024Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mvf
+spec:
+  type: NodePort
+  selector:
+    app: mvf
+  ports:
+    - port: 60018
+      targetPort: 60018
+      nodePort: 60018

@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: msf
+  labels:
+    app: msf
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: msf
+  template:
+    metadata:
+      labels:
+        app: msf
+    spec:
+      containers:
+        - name: msf
+          image: dlso/msf:latest
+          imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "dlso.services.msf:app", "--host", "0.0.0.0", "--port", "60025"]
+          ports:
+            - containerPort: 60025
+          resources:
+            requests:
+              cpu: 1000m
+              memory: 2048Mi
+            limits:
+              cpu: 1000m
+              memory: 2048Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: msf
+spec:
+  type: NodePort
+  selector:
+    app: msf
+  ports:
+    - port: 60025
+      targetPort: 60025
+      nodePort: 60025

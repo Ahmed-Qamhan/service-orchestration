@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mtf
+  labels:
+    app: mtf
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mtf
+  template:
+    metadata:
+      labels:
+        app: mtf
+    spec:
+      containers:
+        - name: mtf
+          image: dlso/mtf:latest
+          imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "dlso.services.mtf:app", "--host", "0.0.0.0", "--port", "60016"]
+          ports:
+            - containerPort: 60016
+          resources:
+            requests:
+              cpu: 1500m
+              memory: 3072Mi
+            limits:
+              cpu: 1500m
+              memory: 3072Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mtf
+spec:
+  type: NodePort
+  selector:
+    app: mtf
+  ports:
+    - port: 60016
+      targetPort: 60016
+      nodePort: 60016

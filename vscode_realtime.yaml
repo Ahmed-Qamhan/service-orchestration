@@ -1,0 +1,107 @@
+seed: 7
+sequence_length: 16
+batch_size: 24
+epochs: 6
+learning_rate: 0.0008
+hidden_size: 160
+num_lstm_layers: 2
+dropout: 0.15
+train_test_split: 0.85
+max_tuples_per_interval: 80
+model_dir: artifacts/vscode_demo/model
+num_trace_intervals: 100
+candidate_tie_break_latency_weight: 0.0001
+candidate_tie_break_instance_weight: 0.0005
+functionalities:
+  - traffic_id
+  - resource_alloc
+  - intensive_compute
+sample_data:
+  num_nodes:
+    cloud: 1
+    edge: 3
+  request_load:
+    base_per_interval: 10
+    burst_intervals: [15, 16, 17, 45, 46, 47, 75, 76, 77]
+    burst_multiplier: 1.65
+  chain_length_range: [2, 3]
+  target_total_requests: 1050
+  service_classes: [eMBB, uRLLC, mMTC]
+  latency_base_by_functionality:
+    traffic_id: 0.16
+    resource_alloc: 0.36
+    intensive_compute: 0.68
+  model_profiles:
+    - model_id: tid_small
+      functionality: traffic_id
+      input_size_bytes: 5000000
+      compute_cycles: 800000000
+      cpu_req: 2.0
+      memory_req: 2.0
+      max_instances_per_node: 5
+      max_assignments_per_instance: 14
+      throughput_capacity_mbps: 700
+    - model_id: tid_large
+      functionality: traffic_id
+      input_size_bytes: 8000000
+      compute_cycles: 1200000000
+      cpu_req: 3.0
+      memory_req: 3.0
+      max_instances_per_node: 4
+      max_assignments_per_instance: 16
+      throughput_capacity_mbps: 950
+    - model_id: ra_small
+      functionality: resource_alloc
+      input_size_bytes: 3000000
+      compute_cycles: 600000000
+      cpu_req: 1.5
+      memory_req: 1.0
+      max_instances_per_node: 6
+      max_assignments_per_instance: 16
+      throughput_capacity_mbps: 620
+    - model_id: ra_large
+      functionality: resource_alloc
+      input_size_bytes: 6000000
+      compute_cycles: 900000000
+      cpu_req: 2.5
+      memory_req: 2.0
+      max_instances_per_node: 5
+      max_assignments_per_instance: 18
+      throughput_capacity_mbps: 860
+    - model_id: ic_edge
+      functionality: intensive_compute
+      input_size_bytes: 12000000
+      compute_cycles: 2200000000
+      cpu_req: 4.0
+      memory_req: 4.0
+      max_instances_per_node: 4
+      max_assignments_per_instance: 10
+      throughput_capacity_mbps: 520
+    - model_id: ic_cloud
+      functionality: intensive_compute
+      input_size_bytes: 16000000
+      compute_cycles: 2600000000
+      cpu_req: 4.0
+      memory_req: 5.0
+      max_instances_per_node: 6
+      max_assignments_per_instance: 14
+      throughput_capacity_mbps: 780
+runtime:
+  release_unused_instances: true
+  greedy_new_instance_penalty: 0.15
+  service_interval_seconds: 1.0
+  throughput_divisor_seconds: 1.0
+services:
+  ai_plane:
+    DCPF: {port: 60015, cpu: "400m", memory: "768Mi"}
+    MTF:  {port: 60016, cpu: "1500m", memory: "3072Mi"}
+    DPF:  {port: 60017, cpu: "500m", memory: "1024Mi"}
+    MVF:  {port: 60018, cpu: "500m", memory: "1024Mi"}
+    MDF:  {port: 60019, cpu: "200m", memory: "256Mi"}
+    CUF:  {port: 60020, cpu: "300m", memory: "512Mi"}
+    TSF:  {port: 60021, cpu: "200m", memory: "256Mi"}
+  orchestration_plane:
+    RCF: {port: 60022, cpu: "100m", memory: "256Mi"}
+    STF: {port: 60023, cpu: "200m", memory: "512Mi"}
+    OE:  {port: 60024, cpu: "500m", memory: "1024Mi"}
+    MSF: {port: 60025, cpu: "1000m", memory: "2048Mi"}

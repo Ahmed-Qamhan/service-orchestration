@@ -1,0 +1,91 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+.venv/
+ENV/
+*.env
+
+# VS Code / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs
+logs/
+*.log
+
+# Datasets
+data/
+dataset/
+datasets/
+raw_data/
+processed_data/
+*.csv
+*.xlsx
+*.xls
+*.jsonl
+
+# Model weights / checkpoints
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.pickle
+*.npz
+*.npy
+checkpoints/
+weights/
+models/
+saved_models/
+
+# Results / outputs
+results/
+result/
+outputs/
+output/
+runs/
+experiments/
+reports/generated/
+
+# Figures / images / plots
+figures/
+figure/
+plots/
+images/
+visualizations/
+*.png
+*.jpg
+*.jpeg
+*.svg
+*.pdf
+
+# TensorBoard / WandB
+wandb/
+tensorboard/
+events.out.tfevents.*
+
+# Temporary files
+tmp/
+temp/
+.cache/
+
+# Archives
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz

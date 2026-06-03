@@ -1,0 +1,68 @@
+Yes. Use these commands in this exact order from running to final visuals.
+
+First go to the project root and activate the virtual environment:
+
+```powershell
+cd "C:\Users\Ahmed\Desktop\Mehran DLSO\dlso_local_vscode_project"
+& ".\.venv\Scripts\Activate.ps1"
+python -c "import sys; print(sys.executable)"
+```
+
+It should print the `.venv\Scripts\python.exe` path.
+
+Then clean old scenario outputs and old figures:
+
+```powershell
+Remove-Item -Recurse -Force ".\dlso_project\artifacts\scenario_eval" -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force ".\dlso_project\artifacts\figures" -ErrorAction SilentlyContinue
+New-Item -ItemType Directory ".\dlso_project\artifacts\scenario_eval" | Out-Null
+New-Item -ItemType Directory ".\dlso_project\artifacts\figures" | Out-Null
+```
+
+Now run the six scenarios:
+
+```powershell
+python .\make_six_scenarios.py --base-config "C:\Users\Ahmed\Desktop\Mehran DLSO\dlso_local_vscode_project\dlso_project\configs\vscode_realtime.yaml" --project-root "C:\Users\Ahmed\Desktop\Mehran DLSO\dlso_local_vscode_project\dlso_project" --out-root "C:\Users\Ahmed\Desktop\Mehran DLSO\dlso_local_vscode_project\dlso_project\artifacts\scenario_eval" --clean
+```
+
+Check that the six scenario summaries were created:
+
+```powershell
+Get-ChildItem "C:\Users\Ahmed\Desktop\Mehran DLSO\dlso_local_vscode_project\dlso_project\artifacts\scenario_eval" -Recurse -Filter evaluation_summary.csv
+```
+
+Check that the UE metrics file exists for the dynamic 500 run:
+
+```powershell
+Get-ChildItem "C:\Users\Ahmed\Desktop\Mehran DLSO\dlso_local_vscode_project\dlso_project\runs\dynamic_500\realtime\ue_metrics.csv"
+```
+
+Then generate the final figures:
+
+```powershell
+python .\dlso_eval_visualization.py --eval-csv "C:\Users\Ahmed\Desktop\Mehran DLSO\dlso_local_vscode_project\dlso_project\artifacts\eval\evaluation.csv" --summary-csv "C:\Users\Ahmed\Desktop\Mehran DLSO\dlso_local_vscode_project\dlso_project\artifacts\eval\evaluation_summary.csv" --scenario-root "C:\Users\Ahmed\Desktop\Mehran DLSO\dlso_local_vscode_project\dlso_project\artifacts\scenario_eval" --ue-csv "C:\Users\Ahmed\Desktop\Mehran DLSO\dlso_local_vscode_project\dlso_project\runs\dynamic_500\realtime\ue_metrics.csv" --out-dir "C:\Users\Ahmed\Desktop\Mehran DLSO\dlso_local_vscode_project\dlso_project\artifacts\figures"
+```
+
+Open the figures folder:
+
+```powershell
+explorer "C:\Users\Ahmed\Desktop\Mehran DLSO\dlso_local_vscode_project\dlso_project\artifacts\figures"
+```
+
+If you want to regenerate only the figures without rerunning the six scenarios, use only these two commands:
+
+```powershell
+& ".\.venv\Scripts\Activate.ps1"
+python .\dlso_eval_visualization.py --eval-csv "C:\Users\Ahmed\Desktop\Mehran DLSO\dlso_local_vscode_project\dlso_project\artifacts\eval\evaluation.csv" --summary-csv "C:\Users\Ahmed\Desktop\Mehran DLSO\dlso_local_vscode_project\dlso_project\artifacts\eval\evaluation_summary.csv" --scenario-root "C:\Users\Ahmed\Desktop\Mehran DLSO\dlso_local_vscode_project\dlso_project\artifacts\scenario_eval" --ue-csv "C:\Users\Ahmed\Desktop\Mehran DLSO\dlso_local_vscode_project\dlso_project\runs\dynamic_500\realtime\ue_metrics.csv" --out-dir "C:\Users\Ahmed\Desktop\Mehran DLSO\dlso_local_vscode_project\dlso_project\artifacts\figures"
+```
+
+Expected final files inside `artifacts\figures` are:
+
+* `computation_delay_curve.png`
+* `transmission_delay_curve.png`
+* `throughput_bar_thesis_style.png`
+* `resource_utilization_bar_thesis_style.png`
+* `active_model_instances_thesis_style.png`
+* `ue_latency_acceptance_ratio.png`
+
+If the UE plot still looks wrong after this run, the next commands should be to rerun only `dynamic_500` after updating `generator.py` and `simulator.py`, then rerun the visualization.

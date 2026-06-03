@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oe
+  labels:
+    app: oe
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oe
+  template:
+    metadata:
+      labels:
+        app: oe
+    spec:
+      containers:
+        - name: oe
+          image: dlso/oe:latest
+          imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "dlso.services.oe:app", "--host", "0.0.0.0", "--port", "60024"]
+          ports:
+            - containerPort: 60024
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1024Mi
+            limits:
+              cpu: 500m
+              memory: 1024Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: oe
+spec:
+  type: NodePort
+  selector:
+    app: oe
+  ports:
+    - port: 60024
+      targetPort: 60024
+      nodePort: 60024

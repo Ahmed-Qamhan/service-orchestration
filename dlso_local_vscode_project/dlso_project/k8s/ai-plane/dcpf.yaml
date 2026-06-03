@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dcpf
+  labels:
+    app: dcpf
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dcpf
+  template:
+    metadata:
+      labels:
+        app: dcpf
+    spec:
+      containers:
+        - name: dcpf
+          image: dlso/dcpf:latest
+          imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "dlso.services.dcpf:app", "--host", "0.0.0.0", "--port", "60015"]
+          ports:
+            - containerPort: 60015
+          resources:
+            requests:
+              cpu: 400m
+              memory: 768Mi
+            limits:
+              cpu: 400m
+              memory: 768Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dcpf
+spec:
+  type: NodePort
+  selector:
+    app: dcpf
+  ports:
+    - port: 60015
+      targetPort: 60015
+      nodePort: 60015
