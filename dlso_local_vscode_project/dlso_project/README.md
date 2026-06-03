@@ -1,104 +1,77 @@
-# DLSO Local Project
+# DLSO: Deep Learning-Based Service Orchestration
 
-This repository is a complete local implementation of the thesis chapter **Deep Learning-Based Service Orchestration in Edge-Cloud Networks**. It is designed to run on a normal development machine in **VS Code**, not on the Kubernetes testbed. The implementation preserves the thesis structure: a DLSO control plane that jointly decides request admission, model-instance deployment/scaling, and functionality assignment under connectivity, latency, and resource constraints, with an offline MILP oracle and an online LSTM-based decision module using feasibility masking. fileciteturn6file1 fileciteturn5file0
+This repository contains a local Python implementation of a **Deep Learning-Based Service Orchestration (DLSO)** framework for edge-cloud networks. The project is designed for development and review in **VS Code** on a normal workstation, without requiring the Kubernetes-based testbed.
 
-The code also maps the AI-plane and orchestration-plane functions in the chapter into local modules and optional FastAPI services, including DCF/DPPF/MTF/MVF/DPF/MDF/CUF, plus RCF/STF/OE/MSF. fileciteturn6file1
+The implementation follows the thesis workflow in which a DLSO control plane makes orchestration decisions under connectivity, latency, and resource constraints. The system combines an offline optimization stage, based on MILP-generated supervision, with an online learning-based decision module using an LSTM predictor and feasibility masking.
 
-## What is included
+## Repository scope
 
-- complete Python package under `src/dlso/`
-- offline MILP label generation
-- LSTM training and inference
-- local real-time replay runner for VS Code
-- Greedy and Random baselines for comparison
+This GitHub repository is intended to store the source code and configuration files needed to reproduce the local software workflow. Large generated files are intentionally excluded from version control.
+
+Included in the repository:
+
+- Python source package under `src/dlso/`
+- command-line entry points for local execution
+- configuration files under `configs/`
+- MILP-based label-generation logic
+- LSTM training and inference code
+- feasibility checking and masking logic
+- Greedy and Random baseline methods
+- local real-time replay runner
 - optional FastAPI service wrappers
-- VS Code launch/tasks files
-- ready-made synthetic dataset with **1057 requests** and **2635 tuples** in `data/vscode_1000/`
-- ready-made labels, trained model, evaluation outputs, and real-time replay outputs in `artifacts/vscode_demo/`
+- VS Code launch/task configuration files, where available
+- documentation files under `docs/`, where available
 
-## Engineering assumptions added for executable code
+Excluded from the repository:
 
-The thesis defines instance deployment limits, deployment-assignment coupling, latency constraints, and node resource limits. fileciteturn6file1 To make the system runnable as software, this implementation adds one practical extension:
+- datasets
+- generated labels
+- trained model checkpoints
+- evaluation outputs
+- replay outputs
+- figures, plots, and reports
+- temporary experiment folders
+
+This keeps the repository lightweight and prevents uploading unnecessary research artifacts.
+
+## System overview
+
+The local DLSO workflow is organized around five stages:
+
+1. **Scenario/data preparation**  
+   Generate or load service requests, node states, model/function requirements, connectivity information, and latency constraints.
+
+2. **Offline orchestration oracle**  
+   Use the MILP-based oracle to produce high-quality orchestration decisions. These decisions are used as supervised labels for the learning module.
+
+3. **Learning-based orchestration**  
+   Train an LSTM-based predictor to approximate the MILP decision process and support faster online decision-making.
+
+4. **Feasibility masking and decision correction**  
+   Apply feasibility checks so that predicted decisions respect resource capacity, connectivity, deployment-assignment coupling, and latency constraints.
+
+5. **Evaluation and replay**  
+   Compare the proposed DLSO method against Greedy and Random baselines, then replay the scenario through a local real-time runner.
+
+## Engineering extension
+
+The thesis formulation defines constraints such as deployment limits, assignment coupling, latency bounds, and node resource capacity. For executable software simulation, this implementation also supports:
 
 - `throughput_capacity_mbps` per active instance
 
-That extension works together with `max_assignments_per_instance`, so an instance must satisfy both the tuple-count capacity and the per-instance throughput capacity before it can reuse load.
+This works together with `max_assignments_per_instance`, meaning that an active instance must satisfy both tuple-count capacity and throughput capacity before additional requests can reuse it.
 
-## Quick start in VS Code
-
-### Option A: Use the included 1057-request demo immediately
-
-1. Open the repository folder in VS Code.
-2. Create and activate a virtual environment.
-3. Install the package:
-
-```bash
-python -m venv .venv
-. .venv/bin/activate
-pip install -r requirements.txt
-pip install -e .
-```
-
-4. Run the local real-time replay over the included dataset:
-
-```bash
-python -m dlso.cli.run_realtime \
-  --config configs/vscode_realtime.yaml \
-  --data-dir data/vscode_1000 \
-  --labels-dir artifacts/vscode_demo/labels \
-  --model-dir artifacts/vscode_demo/model \
-  --out-dir artifacts/vscode_demo/replay_again
-```
-
-### Option B: Regenerate everything from scratch
-
-```bash
-python -m dlso.cli.run_pipeline --config configs/vscode_realtime.yaml --workspace runs/vscode_full
-```
-
-That command will:
-
-1. generate a 1000+ request dataset
-2. build MILP labels
-3. train the LSTM model
-4. evaluate DLSO, Greedy, and Random
-5. replay the scenario through the local real-time runner
-
-## Main folders
+## Project structure
 
 ```text
-configs/                     Experiment configs
-src/dlso/                    Main package
-  cli/                       Command line entry points
-  core/                      Oracle, feasibility, baselines, orchestrator, metrics
-  data/                      Generator, loaders, features, datasets
-  ml/                        LSTM model, loss, trainer, predictor loader
+configs/                     Experiment configuration files
+src/dlso/                    Main Python package
+  cli/                       Command-line entry points
+  core/                      Oracle, feasibility logic, baselines, metrics, orchestrator
+  data/                      Data generation, loading, feature construction, datasets
+  ml/                        LSTM model, loss functions, trainer, predictor loader
   runtime/                   Local real-time replay simulator
-  services/                  Optional FastAPI wrappers for thesis functions
-docs/                        Architecture, data contract, local execution notes
-.vscode/                     Launch and task definitions for VS Code
-data/vscode_1000/            Included 1057-request synthetic dataset
-artifacts/vscode_demo/       Included labels, trained model, evaluation, replay outputs
-```
-
-## Included demo outputs
-
-- `artifacts/vscode_demo/eval/evaluation_summary.csv`
-- `artifacts/vscode_demo/realtime/realtime_summary.json`
-- `artifacts/vscode_demo/realtime/realtime_metrics.csv`
-- `artifacts/vscode_demo/realtime/realtime_decisions.csv`
-
-## Important notes
-
-- This repository is a **local software implementation** of the thesis logic. It does not require Kubernetes to run.
-- The optional FastAPI services are included because the thesis architecture is modular and service-oriented. They are not required for local execution. fileciteturn6file1
-- The included dataset is synthetic. It is suitable for code validation, reproducible experiments, and reviewer inspection. It is not a claim of real telecom traffic.
-- The current predictor learns from MILP-generated supervision exactly as described in the chapter’s two-stage workflow. fileciteturn6file1
-
-## Recommended reviewer path
-
-1. Read `docs/architecture.md`
-2. Read `docs/local_execution.md`
-3. Run `python -m dlso.cli.run_realtime ...` on the included dataset
-4. Inspect `artifacts/vscode_demo/eval/` and `artifacts/vscode_demo/realtime/`
-5. Read the tests in `tests/`
+  services/                  Optional FastAPI wrappers for modular thesis functions
+docs/                        Architecture and execution documentation, if available
+.vscode/                     VS Code launch/tasks configuration, if available
+tests/                       Unit or integration tests, if available
